@@ -1,0 +1,15 @@
+export { default as healthRoutes } from './health.routes';
+export { default as authRoutes } from './auth.routes';
+export { default as userRoutes } from './user.routes';
+export { default as organizationRoutes } from './organization.routes';
+export { default as workspaceRoutes } from './workspace.routes';
+export { default as serviceRoutes } from './service.routes';
+export { default as incidentRoutes } from './incident.routes';
+export { default as alertRoutes } from './alert.routes';
+export { default as deploymentRoutes } from './deployment.routes';
+export { default as infrastructureRoutes } from './infrastructure.routes';
+export { default as costRoutes } from './cost.routes';
+export { default as securityRoutes } from './security.routes';
+export { default as automationRoutes } from './automation.routes';
+export { default as integrationRoutes } from './integration.routes';
+export { default as aiRoutes } from './ai.routes';
