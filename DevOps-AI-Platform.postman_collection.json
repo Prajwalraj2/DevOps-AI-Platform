@@ -1,0 +1,1812 @@
+{
+  "info": {
+    "name": "DevOps AI Agentic Platform",
+    "description": "Complete API collection for the DevOps AI Agentic Platform. \n\n## Setup\n1. Import this collection\n2. Create an environment with variable `baseUrl` = `http://localhost:3001/api/v1`\n3. Run **Auth / Register** first — tokens auto-save\n4. Run **Auth / Login** to get fresh tokens\n5. Set `workspaceId` in your environment (returned from register or list workspaces)\n\n## Auto-saved variables\nLogin & Register responses auto-save: `accessToken`, `refreshToken`, `userId`, `organizationId`",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3001/api/v1", "type": "string" },
+    { "key": "accessToken", "value": "", "type": "string" },
+    { "key": "refreshToken", "value": "", "type": "string" },
+    { "key": "workspaceId", "value": "", "type": "string" },
+    { "key": "userId", "value": "", "type": "string" },
+    { "key": "organizationId", "value": "", "type": "string" },
+    { "key": "serviceId", "value": "", "type": "string" },
+    { "key": "incidentId", "value": "", "type": "string" },
+    { "key": "alertId", "value": "", "type": "string" },
+    { "key": "deploymentId", "value": "", "type": "string" },
+    { "key": "automationId", "value": "", "type": "string" },
+    { "key": "integrationId", "value": "", "type": "string" },
+    { "key": "conversationId", "value": "", "type": "string" }
+  ],
+  "item": [
+    {
+      "name": "🏥 Health",
+      "item": [
+        {
+          "name": "Basic Health Check",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/health",
+            "description": "Basic health check — returns status, timestamp, uptime"
+          }
+        },
+        {
+          "name": "Readiness Check",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/health/ready",
+            "description": "Checks DB + Redis connectivity. Returns 503 if not ready."
+          }
+        },
+        {
+          "name": "Liveness Check",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/health/live",
+            "description": "Simple liveness probe"
+          }
+        }
+      ]
+    },
+    {
+      "name": "🔐 Auth",
+      "item": [
+        {
+          "name": "Register",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var json = pm.response.json();",
+                  "if (json.data) {",
+                  "  if (json.data.tokens) {",
+                  "    pm.collectionVariables.set('accessToken', json.data.tokens.accessToken);",
+                  "    pm.collectionVariables.set('refreshToken', json.data.tokens.refreshToken);",
+                  "  }",
+                  "  if (json.data.user) {",
+                  "    pm.collectionVariables.set('userId', json.data.user.id);",
+                  "    pm.collectionVariables.set('organizationId', json.data.user.organizationId);",
+                  "  }",
+                  "  if (json.data.workspace) {",
+                  "    pm.collectionVariables.set('workspaceId', json.data.workspace.id);",
+                  "  }",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/register",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@example.com\",\n  \"password\": \"Password123!\",\n  \"firstName\": \"Admin\",\n  \"lastName\": \"User\",\n  \"organizationName\": \"My Org\"\n}"
+            },
+            "description": "Creates user + organization + workspace + admin role in one transaction.\n\n**Auto-saves:** accessToken, refreshToken, userId, organizationId, workspaceId"
+          }
+        },
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var json = pm.response.json();",
+                  "if (json.data && json.data.tokens) {",
+                  "  pm.collectionVariables.set('accessToken', json.data.tokens.accessToken);",
+                  "  pm.collectionVariables.set('refreshToken', json.data.tokens.refreshToken);",
+                  "}",
+                  "if (json.data && json.data.user) {",
+                  "  pm.collectionVariables.set('userId', json.data.user.id);",
+                  "  pm.collectionVariables.set('organizationId', json.data.user.organizationId);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/login",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@example.com\",\n  \"password\": \"Password123!\"\n}"
+            },
+            "description": "**Auto-saves:** accessToken, refreshToken, userId, organizationId"
+          }
+        },
+        {
+          "name": "Get Current User",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/auth/me",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "description": "Returns current user profile with workspaces and roles"
+          }
+        },
+        {
+          "name": "Refresh Token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var json = pm.response.json();",
+                  "if (json.data && json.data.tokens) {",
+                  "  pm.collectionVariables.set('accessToken', json.data.tokens.accessToken);",
+                  "  pm.collectionVariables.set('refreshToken', json.data.tokens.refreshToken);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/refresh",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}"
+            },
+            "description": "Exchange refresh token for new access + refresh tokens"
+          }
+        },
+        {
+          "name": "Change Password",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/change-password",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"currentPassword\": \"Password123!\",\n  \"newPassword\": \"NewPassword456!\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Forgot Password",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/forgot-password",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@example.com\"\n}"
+            },
+            "description": "Sends reset email (TODO: email sending not implemented yet)"
+          }
+        },
+        {
+          "name": "Reset Password",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/reset-password",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token\": \"<reset-token-from-email>\",\n  \"password\": \"NewPassword123!\"\n}"
+            },
+            "description": "Reset password using token from email (TODO: not fully implemented)"
+          }
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/logout",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "description": "Blacklists the refresh token in Redis"
+          }
+        }
+      ]
+    },
+    {
+      "name": "👤 Users",
+      "item": [
+        {
+          "name": "List Users",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/users?page=1&limit=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["users"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "20" },
+                { "key": "status", "value": "ACTIVE", "disabled": true },
+                { "key": "search", "value": "john", "disabled": true }
+              ]
+            },
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "description": "Requires ADMIN or OWNER role. Filters: status (ACTIVE|INACTIVE|PENDING), search"
+          }
+        },
+        {
+          "name": "Get User by ID",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/users/{{userId}}",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }]
+          }
+        },
+        {
+          "name": "Update User",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/users/{{userId}}",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"Updated\",\n  \"lastName\": \"Name\",\n  \"timezone\": \"Asia/Kolkata\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Update User Role",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/users/{{userId}}/role",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"role\": \"MEMBER\"\n}"
+            },
+            "description": "Role options: ADMIN | MEMBER | VIEWER. Requires ADMIN or OWNER role."
+          }
+        },
+        {
+          "name": "Deactivate User",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/users/{{userId}}/deactivate",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "description": "Requires ADMIN or OWNER role"
+          }
+        },
+        {
+          "name": "Reactivate User",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/users/{{userId}}/reactivate",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "description": "Requires ADMIN or OWNER role"
+          }
+        },
+        {
+          "name": "Get User Workspaces",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/users/{{userId}}/workspaces",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }]
+          }
+        }
+      ]
+    },
+    {
+      "name": "🏢 Organizations",
+      "item": [
+        {
+          "name": "Get Current Organization",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/organizations/current",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }]
+          }
+        },
+        {
+          "name": "Update Organization",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/organizations/current",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Updated Org Name\",\n  \"settings\": {\n    \"theme\": \"dark\"\n  }\n}"
+            },
+            "description": "Requires ADMIN or OWNER role"
+          }
+        },
+        {
+          "name": "List Organization Members",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/organizations/current/members?page=1&limit=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["organizations", "current", "members"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "20" }
+              ]
+            },
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }]
+          }
+        },
+        {
+          "name": "Invite Member",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/organizations/current/invite",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"newmember@example.com\",\n  \"role\": \"MEMBER\"\n}"
+            },
+            "description": "Requires ADMIN or OWNER role. Role: ADMIN | MEMBER | VIEWER. (Email sending is TODO)"
+          }
+        },
+        {
+          "name": "Remove Member",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/organizations/current/members/{{userId}}",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "description": "Requires ADMIN or OWNER role"
+          }
+        },
+        {
+          "name": "Get Organization Stats",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/organizations/current/stats",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "description": "Returns counts: users, workspaces, services, incidents"
+          }
+        }
+      ]
+    },
+    {
+      "name": "🗂️ Workspaces",
+      "item": [
+        {
+          "name": "List Workspaces",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/workspaces?page=1&limit=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["workspaces"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "20" }
+              ]
+            },
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }]
+          }
+        },
+        {
+          "name": "Create Workspace",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var json = pm.response.json();",
+                  "if (json.data && json.data.id) {",
+                  "  pm.collectionVariables.set('workspaceId', json.data.id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/workspaces",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Production Team\",\n  \"description\": \"Workspace for prod team\",\n  \"settings\": {}\n}"
+            },
+            "description": "Requires ADMIN or OWNER role. Auto-saves workspaceId."
+          }
+        },
+        {
+          "name": "Get Workspace",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/workspaces/{{workspaceId}}",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }]
+          }
+        },
+        {
+          "name": "Update Workspace",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/workspaces/{{workspaceId}}",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Updated Workspace Name\",\n  \"description\": \"Updated description\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Delete Workspace",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/workspaces/{{workspaceId}}",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }]
+          }
+        },
+        {
+          "name": "List Workspace Members",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/workspaces/{{workspaceId}}/members",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }]
+          }
+        },
+        {
+          "name": "Add Workspace Member",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/workspaces/{{workspaceId}}/members",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"<user-uuid>\",\n  \"roleId\": \"<role-uuid>\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Remove Workspace Member",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/workspaces/{{workspaceId}}/members/{{userId}}",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }]
+          }
+        },
+        {
+          "name": "List Workspace Roles",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/workspaces/{{workspaceId}}/roles",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }]
+          }
+        }
+      ]
+    },
+    {
+      "name": "⚙️ Services",
+      "item": [
+        {
+          "name": "List Services",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/services?page=1&limit=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["services"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "20" },
+                { "key": "status", "value": "ACTIVE", "disabled": true },
+                { "key": "tier", "value": "CRITICAL", "disabled": true },
+                { "key": "search", "value": "api", "disabled": true },
+                { "key": "tag", "value": "backend", "disabled": true }
+              ]
+            },
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "X-Workspace-Id", "value": "{{workspaceId}}" }
+            ],
+            "description": "Filters: status (ACTIVE|DEGRADED|DOWN|MAINTENANCE), tier (CRITICAL|HIGH|MEDIUM|LOW), search, tag"
+          }
+        },
+        {
+          "name": "Create Service",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var json = pm.response.json();",
+                  "if (json.data && json.data.id) {",
+                  "  pm.collectionVariables.set('serviceId', json.data.id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/services",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "X-Workspace-Id", "value": "{{workspaceId}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Payment API\",\n  \"description\": \"Handles payment processing\",\n  \"repository\": \"https://github.com/org/payment-api\",\n  \"tier\": \"CRITICAL\",\n  \"tags\": [\"backend\", \"payments\", \"api\"]\n}"
+            },
+            "description": "Auto-saves serviceId. Tier: CRITICAL|HIGH|MEDIUM|LOW"
+          }
+        },
+        {
+          "name": "Get Service Stats",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/services/stats",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "X-Workspace-Id", "value": "{{workspaceId}}" }
+            ]
+          }
+        },
+        {
+          "name": "Get Service",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/services/{{serviceId}}",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "X-Workspace-Id", "value": "{{workspaceId}}" }
+            ]
+          }
+        },
+        {
+          "name": "Update Service",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/services/{{serviceId}}",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "X-Workspace-Id", "value": "{{workspaceId}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"description\": \"Updated description\",\n  \"tier\": \"HIGH\",\n  \"status\": \"ACTIVE\"\n}"
+            },
+            "description": "Status: ACTIVE|DEGRADED|DOWN|MAINTENANCE"
+          }
+        },
+        {
+          "name": "Delete Service",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/services/{{serviceId}}",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "X-Workspace-Id", "value": "{{workspaceId}}" }
+            ]
+          }
+        },
+        {
+          "name": "Get Service Health",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/services/{{serviceId}}/health",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "X-Workspace-Id", "value": "{{workspaceId}}" }
+            ],
+            "description": "Returns health score based on active alerts and incidents"
+          }
+        },
+        {
+          "name": "Get Service Metrics",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/services/{{serviceId}}/metrics?timeRange=24h",
+              "host": ["{{baseUrl}}"],
+              "path": ["services", "{{serviceId}}", "metrics"],
+              "query": [{ "key": "timeRange", "value": "24h" }]
+            },
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "X-Workspace-Id", "value": "{{workspaceId}}" }
+            ]
+          }
+        },
+        {
+          "name": "Get Service Dependencies",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/services/{{serviceId}}/dependencies",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "X-Workspace-Id", "value": "{{workspaceId}}" }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "🚨 Incidents",
+      "item": [
+        {
+          "name": "List Incidents",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/incidents?page=1&limit=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["incidents"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "20" },
+                { "key": "status", "value": "OPEN", "disabled": true },
+                { "key": "severity", "value": "CRITICAL", "disabled": true },
+                { "key": "serviceId", "value": "{{serviceId}}", "disabled": true },
+                { "key": "assigneeId", "value": "{{userId}}", "disabled": true }
+              ]
+            },
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "X-Workspace-Id", "value": "{{workspaceId}}" }
+            ]
+          }
+        },
+        {
+          "name": "Create Incident",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var json = pm.response.json();",
+                  "if (json.data && json.data.id) {",
+                  "  pm.collectionVariables.set('incidentId', json.data.id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/incidents",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "X-Workspace-Id", "value": "{{workspaceId}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Payment service is down\",\n  \"severity\": \"CRITICAL\",\n  \"description\": \"Users cannot complete payments since 14:30 UTC\",\n  \"serviceId\": \"{{serviceId}}\",\n  \"assigneeId\": \"{{userId}}\"\n}"
+            },
+            "description": "Severity: CRITICAL|HIGH|MEDIUM|LOW. Auto-saves incidentId."
+          }
+        },
+        {
+          "name": "Get Incident Stats",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/incidents/stats",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "X-Workspace-Id", "value": "{{workspaceId}}" }
+            ],
+            "description": "Returns counts by status/severity, MTTR calculation"
+          }
+        },
+        {
+          "name": "Get Incident",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/incidents/{{incidentId}}",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "X-Workspace-Id", "value": "{{workspaceId}}" }
+            ]
+          }
+        },
+        {
+          "name": "Update Incident",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/incidents/{{incidentId}}",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "X-Workspace-Id", "value": "{{workspaceId}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Updated incident title\",\n  \"severity\": \"HIGH\",\n  \"status\": \"IN_PROGRESS\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Acknowledge Incident",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/incidents/{{incidentId}}/acknowledge",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "X-Workspace-Id", "value": "{{workspaceId}}" }
+            ]
+          }
+        },
+        {
+          "name": "Resolve Incident",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/incidents/{{incidentId}}/resolve",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "X-Workspace-Id", "value": "{{workspaceId}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resolution\": \"Fixed by restarting the payment service pod and clearing the Redis cache.\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Add Comment",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/incidents/{{incidentId}}/comments",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "X-Workspace-Id", "value": "{{workspaceId}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"comment\": \"Investigating the root cause. DB connections look normal.\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "🔔 Alerts",
+      "item": [
+        {
+          "name": "List Alerts",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/alerts?page=1&limit=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["alerts"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "20" },
+                { "key": "status", "value": "FIRING", "disabled": true },
+                { "key": "severity", "value": "CRITICAL", "disabled": true },
+                { "key": "source", "value": "prometheus", "disabled": true },
+                { "key": "serviceId", "value": "{{serviceId}}", "disabled": true }
+              ]
+            },
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "X-Workspace-Id", "value": "{{workspaceId}}" }
+            ]
+          }
+        },
+        {
+          "name": "Create Alert",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var json = pm.response.json();",
+                  "if (json.data && json.data.id) {",
+                  "  pm.collectionVariables.set('alertId', json.data.id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/alerts",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "X-Workspace-Id", "value": "{{workspaceId}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"High CPU Usage\",\n  \"severity\": \"HIGH\",\n  \"source\": \"prometheus\",\n  \"description\": \"CPU usage exceeded 90% for 5 minutes\",\n  \"serviceId\": \"{{serviceId}}\",\n  \"metadata\": {\n    \"cpu\": \"92%\",\n    \"host\": \"prod-server-01\"\n  }\n}"
+            },
+            "description": "Severity: CRITICAL|HIGH|MEDIUM|LOW|INFO. Auto-deduplicates on same name+source."
+          }
+        },
+        {
+          "name": "Get Alert Stats",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/alerts/stats",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "X-Workspace-Id", "value": "{{workspaceId}}" }
+            ]
+          }
+        },
+        {
+          "name": "Get Alert",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/alerts/{{alertId}}",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "X-Workspace-Id", "value": "{{workspaceId}}" }
+            ]
+          }
+        },
+        {
+          "name": "Acknowledge Alert",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/alerts/{{alertId}}/acknowledge",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "X-Workspace-Id", "value": "{{workspaceId}}" }
+            ]
+          }
+        },
+        {
+          "name": "Resolve Alert",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/alerts/{{alertId}}/resolve",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "X-Workspace-Id", "value": "{{workspaceId}}" }
+            ]
+          }
+        },
+        {
+          "name": "Silence Alert",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/alerts/{{alertId}}/silence",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "X-Workspace-Id", "value": "{{workspaceId}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"durationMinutes\": 60\n}"
+            },
+            "description": "durationMinutes: 1–10080 (max 1 week)"
+          }
+        },
+        {
+          "name": "Create Incident from Alert",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/alerts/{{alertId}}/create-incident",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "X-Workspace-Id", "value": "{{workspaceId}}" }
+            ],
+            "description": "Escalates the alert to a full incident"
+          }
+        }
+      ]
+    },
+    {
+      "name": "🚀 Deployments",
+      "item": [
+        {
+          "name": "List Deployments",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/deployments?page=1&limit=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["deployments"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "20" },
+                { "key": "status", "value": "IN_PROGRESS", "disabled": true },
+                { "key": "environment", "value": "PRODUCTION", "disabled": true },
+                { "key": "serviceId", "value": "{{serviceId}}", "disabled": true }
+              ]
+            },
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "X-Workspace-Id", "value": "{{workspaceId}}" }
+            ]
+          }
+        },
+        {
+          "name": "Create Deployment",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var json = pm.response.json();",
+                  "if (json.data && json.data.id) {",
+                  "  pm.collectionVariables.set('deploymentId', json.data.id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/deployments",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "X-Workspace-Id", "value": "{{workspaceId}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"serviceId\": \"{{serviceId}}\",\n  \"environment\": \"STAGING\",\n  \"version\": \"v1.2.3\",\n  \"commitSha\": \"abc123def456\",\n  \"commitMessage\": \"Fix payment timeout issue\",\n  \"branch\": \"main\"\n}"
+            },
+            "description": "Environment: DEVELOPMENT|STAGING|PRODUCTION. Auto-saves deploymentId."
+          }
+        },
+        {
+          "name": "Get Deployment Stats",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/deployments/stats?hours=24",
+              "host": ["{{baseUrl}}"],
+              "path": ["deployments", "stats"],
+              "query": [{ "key": "hours", "value": "24" }]
+            },
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "X-Workspace-Id", "value": "{{workspaceId}}" }
+            ]
+          }
+        },
+        {
+          "name": "Get Deployment",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/deployments/{{deploymentId}}",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "X-Workspace-Id", "value": "{{workspaceId}}" }
+            ]
+          }
+        },
+        {
+          "name": "Cancel Deployment",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/deployments/{{deploymentId}}/cancel",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "X-Workspace-Id", "value": "{{workspaceId}}" }
+            ],
+            "description": "Can only cancel PENDING or IN_PROGRESS deployments"
+          }
+        },
+        {
+          "name": "Rollback Deployment",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/deployments/{{deploymentId}}/rollback",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "X-Workspace-Id", "value": "{{workspaceId}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"targetDeploymentId\": \"<previous-successful-deployment-uuid>\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Get Service Deployment History",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/deployments/service/{{serviceId}}/history?limit=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["deployments", "service", "{{serviceId}}", "history"],
+              "query": [{ "key": "limit", "value": "10" }]
+            },
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "X-Workspace-Id", "value": "{{workspaceId}}" }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "🤖 Automations",
+      "item": [
+        {
+          "name": "List Automations",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/automations?page=1&limit=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["automations"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "20" },
+                { "key": "status", "value": "ACTIVE", "disabled": true },
+                { "key": "type", "value": "EVENT_DRIVEN", "disabled": true },
+                { "key": "search", "value": "restart", "disabled": true }
+              ]
+            },
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "X-Workspace-Id", "value": "{{workspaceId}}" }
+            ]
+          }
+        },
+        {
+          "name": "Create Automation",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var json = pm.response.json();",
+                  "if (json.data && json.data.id) {",
+                  "  pm.collectionVariables.set('automationId', json.data.id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/automations",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "X-Workspace-Id", "value": "{{workspaceId}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Auto-restart on critical alert\",\n  \"description\": \"Restart service when a critical alert fires\",\n  \"type\": \"EVENT_DRIVEN\",\n  \"trigger\": {\n    \"type\": \"event\",\n    \"config\": {\n      \"eventType\": \"alert.critical\"\n    }\n  },\n  \"actions\": [\n    {\n      \"id\": \"action-1\",\n      \"type\": \"restart_service\",\n      \"name\": \"Restart affected service\",\n      \"config\": {},\n      \"order\": 1\n    }\n  ]\n}"
+            },
+            "description": "Type: WORKFLOW|SCHEDULED_TASK|EVENT_DRIVEN|POLICY. Auto-saves automationId."
+          }
+        },
+        {
+          "name": "Get Automation Stats",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/automations/stats",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "X-Workspace-Id", "value": "{{workspaceId}}" }
+            ]
+          }
+        },
+        {
+          "name": "Get Automation",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/automations/{{automationId}}",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "X-Workspace-Id", "value": "{{workspaceId}}" }
+            ]
+          }
+        },
+        {
+          "name": "Update Automation",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/automations/{{automationId}}",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "X-Workspace-Id", "value": "{{workspaceId}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Updated automation name\",\n  \"description\": \"Updated description\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Enable Automation",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/automations/{{automationId}}/enable",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "X-Workspace-Id", "value": "{{workspaceId}}" }
+            ]
+          }
+        },
+        {
+          "name": "Disable Automation",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/automations/{{automationId}}/disable",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "X-Workspace-Id", "value": "{{workspaceId}}" }
+            ]
+          }
+        },
+        {
+          "name": "Execute Automation",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/automations/{{automationId}}/execute",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "X-Workspace-Id", "value": "{{workspaceId}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"input\": {\n    \"targetServiceId\": \"{{serviceId}}\"\n  }\n}"
+            },
+            "description": "Manually trigger an automation execution"
+          }
+        },
+        {
+          "name": "Get Automation Executions",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/automations/{{automationId}}/executions?page=1&limit=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["automations", "{{automationId}}", "executions"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "10" }
+              ]
+            },
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "X-Workspace-Id", "value": "{{workspaceId}}" }
+            ]
+          }
+        },
+        {
+          "name": "Delete Automation",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/automations/{{automationId}}",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "X-Workspace-Id", "value": "{{workspaceId}}" }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "🔗 Integrations",
+      "item": [
+        {
+          "name": "List Integrations",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/integrations?page=1&limit=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["integrations"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "20" },
+                { "key": "type", "value": "MONITORING", "disabled": true },
+                { "key": "status", "value": "ACTIVE", "disabled": true }
+              ]
+            },
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "X-Workspace-Id", "value": "{{workspaceId}}" }
+            ]
+          }
+        },
+        {
+          "name": "Create Integration (GitHub)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var json = pm.response.json();",
+                  "if (json.data && json.data.id) {",
+                  "  pm.collectionVariables.set('integrationId', json.data.id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/integrations",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "X-Workspace-Id", "value": "{{workspaceId}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"GitHub\",\n  \"type\": \"SCM\",\n  \"config\": {\n    \"organization\": \"my-org\",\n    \"baseUrl\": \"https://api.github.com\"\n  },\n  \"credentials\": {\n    \"token\": \"ghp_xxxxxxxxxxxxxxxxxxxx\"\n  }\n}"
+            },
+            "description": "Type: MONITORING|CI_CD|CLOUD|NOTIFICATION|SCM|SECURITY|ITSM|OTHER"
+          }
+        },
+        {
+          "name": "Create Integration (Slack)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/integrations",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "X-Workspace-Id", "value": "{{workspaceId}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Slack Alerts\",\n  \"type\": \"NOTIFICATION\",\n  \"config\": {\n    \"channel\": \"#alerts\"\n  },\n  \"credentials\": {\n    \"webhookUrl\": \"https://hooks.slack.com/services/xxx/yyy/zzz\"\n  }\n}"
+            }
+          }
+        },
+        {
+          "name": "Create Integration (AWS)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/integrations",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "X-Workspace-Id", "value": "{{workspaceId}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"AWS Production\",\n  \"type\": \"CLOUD\",\n  \"config\": {\n    \"region\": \"us-east-1\",\n    \"accountId\": \"123456789012\"\n  },\n  \"credentials\": {\n    \"accessKeyId\": \"AKIA...\",\n    \"secretAccessKey\": \"xxxx\"\n  }\n}"
+            }
+          }
+        },
+        {
+          "name": "Get Integration Stats",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/integrations/stats",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "X-Workspace-Id", "value": "{{workspaceId}}" }
+            ]
+          }
+        },
+        {
+          "name": "Get Integration",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/integrations/{{integrationId}}",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "X-Workspace-Id", "value": "{{workspaceId}}" }
+            ]
+          }
+        },
+        {
+          "name": "Update Integration",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/integrations/{{integrationId}}",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "X-Workspace-Id", "value": "{{workspaceId}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Updated Integration Name\",\n  \"config\": {\n    \"channel\": \"#new-channel\"\n  }\n}"
+            }
+          }
+        },
+        {
+          "name": "Test Integration Connection",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/integrations/{{integrationId}}/test",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "X-Workspace-Id", "value": "{{workspaceId}}" }
+            ]
+          }
+        },
+        {
+          "name": "Sync Integration",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/integrations/{{integrationId}}/sync",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "X-Workspace-Id", "value": "{{workspaceId}}" }
+            ]
+          }
+        },
+        {
+          "name": "Get Webhook URL",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/integrations/{{integrationId}}/webhook-url",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "X-Workspace-Id", "value": "{{workspaceId}}" }
+            ],
+            "description": "Returns signed webhook URL for receiving events from the integration"
+          }
+        },
+        {
+          "name": "Delete Integration",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/integrations/{{integrationId}}",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "X-Workspace-Id", "value": "{{workspaceId}}" }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "🏗️ Infrastructure",
+      "item": [
+        {
+          "name": "List Kubernetes Clusters",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/infrastructure/clusters?page=1&limit=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["infrastructure", "clusters"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "20" }
+              ]
+            },
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "X-Workspace-Id", "value": "{{workspaceId}}" }
+            ]
+          }
+        },
+        {
+          "name": "List Cluster Namespaces",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/infrastructure/clusters/<cluster-id>/namespaces",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "X-Workspace-Id", "value": "{{workspaceId}}" }
+            ]
+          }
+        },
+        {
+          "name": "List Cluster Pods",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/infrastructure/clusters/<cluster-id>/pods?namespace=default",
+              "host": ["{{baseUrl}}"],
+              "path": ["infrastructure", "clusters", "<cluster-id>", "pods"],
+              "query": [{ "key": "namespace", "value": "default" }]
+            },
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "X-Workspace-Id", "value": "{{workspaceId}}" }
+            ]
+          }
+        },
+        {
+          "name": "List Cloud Resources",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/infrastructure/resources?page=1&limit=20&provider=AWS",
+              "host": ["{{baseUrl}}"],
+              "path": ["infrastructure", "resources"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "20" },
+                { "key": "provider", "value": "AWS", "disabled": true },
+                { "key": "type", "value": "EC2", "disabled": true }
+              ]
+            },
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "X-Workspace-Id", "value": "{{workspaceId}}" }
+            ]
+          }
+        },
+        {
+          "name": "List Terraform States",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/infrastructure/terraform",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "X-Workspace-Id", "value": "{{workspaceId}}" }
+            ]
+          }
+        },
+        {
+          "name": "Generate Terraform Code (AI)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/infrastructure/terraform/generate",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "X-Workspace-Id", "value": "{{workspaceId}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"description\": \"Create an S3 bucket with versioning enabled and server-side encryption\"\n}"
+            },
+            "description": "AI-powered Terraform code generation (stub — needs LLM integration)"
+          }
+        }
+      ]
+    },
+    {
+      "name": "🔒 Security",
+      "item": [
+        {
+          "name": "List Vulnerabilities",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/security/vulnerabilities?page=1&limit=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["security", "vulnerabilities"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "20" },
+                { "key": "severity", "value": "CRITICAL", "disabled": true }
+              ]
+            },
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "X-Workspace-Id", "value": "{{workspaceId}}" }
+            ]
+          }
+        },
+        {
+          "name": "Get Compliance Status",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/security/compliance",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "X-Workspace-Id", "value": "{{workspaceId}}" }
+            ]
+          }
+        },
+        {
+          "name": "List Managed Secrets",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/security/secrets",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "X-Workspace-Id", "value": "{{workspaceId}}" }
+            ]
+          }
+        },
+        {
+          "name": "Trigger Security Scan",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/security/scan",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "X-Workspace-Id", "value": "{{workspaceId}}" }
+            ],
+            "description": "Returns 202 Accepted — scan runs asynchronously"
+          }
+        },
+        {
+          "name": "List Security Policies",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/security/policies",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "X-Workspace-Id", "value": "{{workspaceId}}" }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "💰 Cost",
+      "item": [
+        {
+          "name": "Get Cost Summary",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/cost/summary?period=month",
+              "host": ["{{baseUrl}}"],
+              "path": ["cost", "summary"],
+              "query": [{ "key": "period", "value": "month" }]
+            },
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "X-Workspace-Id", "value": "{{workspaceId}}" }
+            ]
+          }
+        },
+        {
+          "name": "Get Cost Trends",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/cost/trends",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "X-Workspace-Id", "value": "{{workspaceId}}" }
+            ]
+          }
+        },
+        {
+          "name": "Get Cost Recommendations (AI)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/cost/recommendations",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "X-Workspace-Id", "value": "{{workspaceId}}" }
+            ],
+            "description": "AI-powered cost optimization recommendations"
+          }
+        },
+        {
+          "name": "List Cost Budgets",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/cost/budgets",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "X-Workspace-Id", "value": "{{workspaceId}}" }
+            ]
+          }
+        },
+        {
+          "name": "Get Cost Anomalies (AI)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/cost/anomalies",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "X-Workspace-Id", "value": "{{workspaceId}}" }
+            ],
+            "description": "AI-powered cost anomaly detection"
+          }
+        }
+      ]
+    },
+    {
+      "name": "🧠 AI",
+      "item": [
+        {
+          "name": "Chat",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var json = pm.response.json();",
+                  "if (json.data && json.data.conversationId) {",
+                  "  pm.collectionVariables.set('conversationId', json.data.conversationId);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/ai/chat",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "X-Workspace-Id", "value": "{{workspaceId}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"What are the current critical incidents in the system?\",\n  \"context\": {\n    \"serviceId\": \"{{serviceId}}\"\n  }\n}"
+            },
+            "description": "Start new or continue existing conversation. Optional: conversationId, context.serviceId/incidentId/alertId/deploymentId"
+          }
+        },
+        {
+          "name": "Continue Conversation",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/ai/chat",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "X-Workspace-Id", "value": "{{workspaceId}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"Can you summarize what happened?\",\n  \"conversationId\": \"{{conversationId}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "List Conversations",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/ai/conversations?page=1&limit=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["ai", "conversations"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "10" }
+              ]
+            },
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "X-Workspace-Id", "value": "{{workspaceId}}" }
+            ]
+          }
+        },
+        {
+          "name": "Get Conversation",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/ai/conversations/{{conversationId}}",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "X-Workspace-Id", "value": "{{workspaceId}}" }
+            ]
+          }
+        },
+        {
+          "name": "Delete Conversation",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/ai/conversations/{{conversationId}}",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "X-Workspace-Id", "value": "{{workspaceId}}" }
+            ]
+          }
+        },
+        {
+          "name": "Analyze — Logs",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/ai/analyze",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "X-Workspace-Id", "value": "{{workspaceId}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"logs\",\n  \"data\": {\n    \"logs\": \"[ERROR] Connection refused at 14:32:01\\n[ERROR] Retry attempt 1 failed\",\n    \"service\": \"payment-api\"\n  },\n  \"options\": {\n    \"lookback\": \"1h\"\n  }\n}"
+            }
+          }
+        },
+        {
+          "name": "Analyze — Incident",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/ai/analyze",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "X-Workspace-Id", "value": "{{workspaceId}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"incident\",\n  \"data\": {\n    \"incidentId\": \"{{incidentId}}\"\n  }\n}"
+            }
+          }
+        },
+        {
+          "name": "Analyze — Metrics",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/ai/analyze",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "X-Workspace-Id", "value": "{{workspaceId}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"metrics\",\n  \"data\": {\n    \"serviceId\": \"{{serviceId}}\",\n    \"cpu\": [10, 15, 20, 85, 90, 92],\n    \"memory\": [40, 42, 45, 50, 55, 60]\n  }\n}"
+            }
+          }
+        },
+        {
+          "name": "Suggest — Runbook",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/ai/suggest",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "X-Workspace-Id", "value": "{{workspaceId}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"runbook\",\n  \"context\": {\n    \"service\": \"payment-api\",\n    \"issue\": \"database connection pool exhausted\"\n  }\n}"
+            }
+          }
+        },
+        {
+          "name": "Suggest — Terraform",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/ai/suggest",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "X-Workspace-Id", "value": "{{workspaceId}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"terraform\",\n  \"context\": {\n    \"resource\": \"RDS PostgreSQL with Multi-AZ\",\n    \"provider\": \"AWS\",\n    \"region\": \"us-east-1\"\n  }\n}"
+            }
+          }
+        },
+        {
+          "name": "Generate Incident Runbook",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/ai/incidents/{{incidentId}}/runbook",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "X-Workspace-Id", "value": "{{workspaceId}}" }
+            ]
+          }
+        },
+        {
+          "name": "Get Incident AI Summary",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/ai/incidents/{{incidentId}}/summary",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "X-Workspace-Id", "value": "{{workspaceId}}" }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
