@@ -50,6 +50,9 @@ const envSchema = z.object({
 
   // Sentry
   SENTRY_DSN: z.string().optional(),
+
+  // Internal API Key (for AI Service)
+  INTERNAL_API_KEY: z.string().optional(),
 });
 
 const parseEnv = () => {

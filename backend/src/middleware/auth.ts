@@ -24,6 +24,7 @@ declare global {
       user?: JwtPayload;
       workspace?: WorkspaceContext;
       workspaceId?: string;
+      isInternalService?: boolean; // Flag for internal service requests
     }
   }
 }
@@ -34,6 +35,15 @@ export const authenticate = async (
   next: NextFunction
 ): Promise<void> => {
   try {
+    // Check for internal API key first (for AI service)
+    const apiKey = req.headers['x-api-key'] as string;
+    if (apiKey && env.INTERNAL_API_KEY && apiKey === env.INTERNAL_API_KEY) {
+      // Internal service request - bypass user authentication
+      req.isInternalService = true;
+      return next();
+    }
+
+    // Normal JWT authentication
     const authHeader = req.headers.authorization;
 
     if (!authHeader || !authHeader.startsWith('Bearer ')) {
@@ -101,6 +111,22 @@ export const requireWorkspace = async (
 
   if (!workspaceId) {
     return next(new AppError('Workspace ID required', 400, ErrorCode.VALIDATION_ERROR));
+  }
+
+  // Internal service requests: just validate workspace exists
+  if (req.isInternalService) {
+    const workspace = await prisma.workspace.findUnique({
+      where: { id: workspaceId },
+      select: { id: true, name: true },
+    });
+
+    if (!workspace) {
+      return next(new AppError('Workspace not found', 404, ErrorCode.NOT_FOUND));
+    }
+
+    req.workspace = { id: workspace.id, name: workspace.name };
+    req.workspaceId = workspaceId;
+    return next();
   }
 
   // Verify user has access to workspace
